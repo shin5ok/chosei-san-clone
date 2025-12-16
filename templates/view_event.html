@@ -71,7 +71,7 @@
                 <tr>
                     <th style="min-width: 150px;">Participant</th>
                     {% for date in event.candidate_dates %}
-                    <th>{{ date.date_text }}</th>
+                    <th class="{{ 'best-date-header' if date.id in best_date_ids else '' }}">{{ date.date_text }}</th>
                     {% endfor %}
                     <th>Comment</th>
                 </tr>
@@ -90,7 +90,7 @@
                         </button>
                     </td>
                     {% for date in event.candidate_dates %}
-                    <td>
+                    <td class="{{ 'best-date-cell' if date.id in best_date_ids else '' }}">
                         {% set status = participant.availability.get(date.id, 0) %}
                         {% if status == 2 %}
                         <span class="status-symbol status-o">◎</span>

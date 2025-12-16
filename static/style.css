@@ -27,7 +27,9 @@ body {
     padding: 2rem 1rem;
 }
 
-h1, h2, h3 {
+h1,
+h2,
+h3 {
     font-family: var(--font-heading);
     font-weight: 700;
     color: var(--text-primary);
@@ -144,6 +146,19 @@ textarea:focus {
     z-index: 10;
 }
 
+/* Highlight for best dates */
+.best-date-header {
+    background-color: #dcfce7 !important;
+    /* Green-100 */
+    color: #14532d;
+    /* Green-900 */
+}
+
+.best-date-cell {
+    background-color: #f0fdf4;
+    /* Green-50 */
+}
+
 .availability-table td:first-child {
     text-align: left;
     position: sticky;
@@ -157,9 +172,17 @@ textarea:focus {
     font-weight: bold;
 }
 
-.status-o { color: #10b981; }
-.status-tri { color: #f59e0b; }
-.status-x { color: #ef4444; }
+.status-o {
+    color: #10b981;
+}
+
+.status-tri {
+    color: #f59e0b;
+}
+
+.status-x {
+    color: #ef4444;
+}
 
 .status-selector {
     display: flex;
@@ -185,7 +208,7 @@ textarea:focus {
     color: var(--text-secondary);
 }
 
-.radio-group input[type="radio"]:checked + label {
+.radio-group input[type="radio"]:checked+label {
     border-color: var(--primary-color);
     background-color: rgba(99, 102, 241, 0.1);
     color: var(--primary-color);
@@ -215,8 +238,15 @@ textarea:focus {
 
 /* Animations */
 @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(10px); }
-    to { opacity: 1; transform: translateY(0); }
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 .animate-fade-in {
@@ -231,6 +261,7 @@ header {
 header h1 {
     font-size: 2.5rem;
     background: linear-gradient(135deg, var(--primary-color), #818cf8);
+    background-clip: text;
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
 }

@@ -74,9 +74,31 @@ async def view_event(request: Request, event_id: str):
     
     event = Event(**data)
     
+    # Calculate best dates
+    best_date_ids = []
+    if len(event.participants) >= 2:
+        scores = {}
+        for date in event.candidate_dates:
+            score = 0
+            for p in event.participants:
+                status = p.availability.get(date.id, 0)
+                # Simple weighting: O=2, △=1, X=0
+                if status == 2:
+                    score += 2
+                elif status == 1:
+                    score += 1
+            scores[date.id] = score
+        
+        if scores:
+            max_score = max(scores.values())
+            # Only highlight if 'some' availability exists (max_score > 0)
+            if max_score > 0:
+                best_date_ids = [did for did, s in scores.items() if s == max_score]
+    
     return templates.TemplateResponse("view_event.html", {
         "request": request,
-        "event": event
+        "event": event,
+        "best_date_ids": best_date_ids
     })
 
 @app.post("/events/{event_id}/participate")
