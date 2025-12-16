@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}Create Event - Chosei-San Clone{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2 style="margin-bottom: 1.5rem;">Create New Event</h2>
+
+    <form action="/events" method="post">
+        <div class="form-group">
+            <label for="title">Event Title</label>
+            <input type="text" id="title" name="title" required placeholder="e.g. Project Kickoff Party">
+        </div>
+
+        <div class="form-group">
+            <label for="description">Description (Optional)</label>
+            <textarea id="description" name="description" rows="3"
+                placeholder="Details about location, time range, etc."></textarea>
+        </div>
+
+        <div class="form-group"
+            style="background: #f8fafc; padding: 1rem; border-radius: 0.5rem; border: 1px solid var(--border-color); margin-bottom: 1.5rem;">
+            <label style="margin-bottom: 0.5rem; display: block;">Generate Candidate Dates (Optional)</label>
+            <div style="display: flex; gap: 1rem; align-items: flex-end; flex-wrap: wrap;">
+                <div style="flex: 1; min-width: 150px;">
+                    <label for="start_date" style="font-size: 0.875rem;">Start Date</label>
+                    <input type="date" id="start_date" class="form-control"
+                        style="width: 100%; padding: 0.5rem; border: 1px solid var(--border-color); border-radius: 0.5rem;">
+                </div>
+                <div style="flex: 1; min-width: 150px;">
+                    <label for="end_date" style="font-size: 0.875rem;">End Date</label>
+                    <input type="date" id="end_date" class="form-control"
+                        style="width: 100%; padding: 0.5rem; border: 1px solid var(--border-color); border-radius: 0.5rem;">
+                </div>
+                <button type="button" class="btn"
+                    style="background: var(--surface-color); border: 1px solid var(--border-color); color: var(--text-primary);"
+                    onclick="generateDates()">
+                    Generate
+                </button>
+            </div>
+            <div style="margin-top: 1rem; display: flex; gap: 1rem; align-items: center;">
+                <label
+                    style="display: flex; align-items: center; gap: 0.5rem; font-weight: normal; font-size: 0.875rem;">
+                    <input type="checkbox" id="include_saturday" checked> Include Sat
+                </label>
+                <label
+                    style="display: flex; align-items: center; gap: 0.5rem; font-weight: normal; font-size: 0.875rem;">
+                    <input type="checkbox" id="include_sunday" checked> Include Sun
+                </label>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="candidate_dates_text">Candidate Dates</label>
+            <textarea id="candidate_dates_text" name="candidate_dates_text" rows="8" required
+                placeholder="12/24 (Tue) 19:00~&#10;12/25 (Wed) 19:00~"></textarea>
+            <p class="helper-text">You can edit the generated dates or enter manually.</p>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">Create Event</button>
+    </form>
+</div>
+
+<script>
+    function generateDates() {
+        const startDateVal = document.getElementById('start_date').value;
+        const endDateVal = document.getElementById('end_date').value;
+        const includeSat = document.getElementById('include_saturday').checked;
+        const includeSun = document.getElementById('include_sunday').checked;
+
+        if (!startDateVal || !endDateVal) {
+            alert('Please select both start and end dates.');
+            return;
+        }
+
+        const start = new Date(startDateVal);
+        const end = new Date(endDateVal);
+
+        if (start > end) {
+            alert('End date must be after start date.');
+            return;
+        }
+
+        let output = "";
+        const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+        for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+            const dayOfWeek = d.getDay();
+
+            if (dayOfWeek === 6 && !includeSat) continue;
+            if (dayOfWeek === 0 && !includeSun) continue;
+
+            const month = d.getMonth() + 1;
+            const day = d.getDate();
+            const dayStr = days[dayOfWeek];
+
+            output += `${month}/${day} (${dayStr})\n`;
+        }
+
+        const textArea = document.getElementById('candidate_dates_text');
+        // Retrieve existing content
+        const existing = textArea.value.trim();
+        if (existing) {
+            if (confirm('Overwrite existing candidate dates?')) {
+                textArea.value = output;
+            } else {
+                textArea.value = existing + "\n" + output;
+            }
+        } else {
+            textArea.value = output;
+        }
+    }
+</script>
+{% endblock %}

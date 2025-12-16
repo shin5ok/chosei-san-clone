@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+
+{% block title %}{{ event.title }} - Chosei-San Clone{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2 style="font-size: 2rem; margin-bottom: 0.5rem;">{{ event.title }}</h2>
+    {% if event.description %}
+    <p style="color: var(--text-secondary); white-space: pre-wrap; margin-bottom: 1.5rem;">{{ event.description }}</p>
+    {% endif %}
+
+    <div class="share-link-box">
+        <span style="font-weight: 600;">Share URL:</span>
+        <input type="text" value="{{ request.url }}" id="share-url" readonly onclick="this.select()">
+        <button class="btn btn-primary" style="padding: 0.5rem 1rem; font-size: 0.875rem;"
+            onclick="copyToClipboard(this)">Copy</button>
+    </div>
+</div>
+
+<script>
+    function copyToClipboard(btn) {
+        const copyText = document.getElementById("share-url");
+
+        // Modern API
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(copyText.value).then(() => {
+                showCopied(btn);
+            }).catch(err => {
+                console.error('Failed to copy: ', err);
+                fallbackCopy(copyText, btn);
+            });
+        } else {
+            // Fallback
+            fallbackCopy(copyText, btn);
+        }
+    }
+
+    function fallbackCopy(inputElement, btn) {
+        inputElement.select();
+        inputElement.setSelectionRange(0, 99999); // For mobile devices
+
+        try {
+            const successful = document.execCommand('copy');
+            if (successful) {
+                showCopied(btn);
+            } else {
+                console.error('Fallback copy failed');
+                btn.innerText = 'Failed';
+            }
+        } catch (err) {
+            console.error('Fallback copy error', err);
+            btn.innerText = 'Failed';
+        }
+    }
+
+    function showCopied(btn) {
+        const originalText = btn.innerText;
+        btn.innerText = 'Copied!';
+        setTimeout(() => {
+            btn.innerText = 'Copy';
+        }, 2000);
+    }
+</script>
+
+<div class="card">
+    <h3>Availability Schedule</h3>
+
+    <div class="availability-table-wrapper">
+        <table class="availability-table">
+            <thead>
+                <tr>
+                    <th style="min-width: 150px;">Participant</th>
+                    {% for date in event.candidate_dates %}
+                    <th>{{ date.date_text }}</th>
+                    {% endfor %}
+                    <th>Comment</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for participant in event.participants %}
+                <tr>
+                    <td>
+                        {{ participant.name }}
+                        <button type="button" class="btn-xs"
+                            style="margin-left: 0.5rem; font-size: 0.75rem; padding: 0.2rem 0.5rem; background: transparent; border: 1px solid var(--border-color); cursor: pointer; border-radius: 4px;"
+                            data-id="{{ participant.id }}" data-name="{{ participant.name }}"
+                            data-comment="{{ participant.comment or '' }}"
+                            data-availability='{{ participant.availability | tojson }}' onclick="editParticipant(this)">
+                            Edit
+                        </button>
+                    </td>
+                    {% for date in event.candidate_dates %}
+                    <td>
+                        {% set status = participant.availability.get(date.id, 0) %}
+                        {% if status == 2 %}
+                        <span class="status-symbol status-o">◎</span>
+                        {% elif status == 1 %}
+                        <span class="status-symbol status-tri">△</span>
+                        {% else %}
+                        <span class="status-symbol status-x">✕</span>
+                        {% endif %}
+                    </td>
+                    {% endfor %}
+                    <td style="color: var(--text-secondary); font-size: 0.9rem;">{{ participant.comment or '' }}</td>
+                </tr>
+                {% endfor %}
+
+                {% if not event.participants %}
+                <tr>
+                    <td colspan="{{ event.candidate_dates|length + 2 }}"
+                        style="text-align: center; color: var(--text-secondary); padding: 2rem;">
+                        No participants yet. Be the first!
+                    </td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card">
+    <h3 style="margin-bottom: 1.5rem;" id="form-title">Register Your Availability</h3>
+
+    <form action="/events/{{ event.id }}/participate" method="post" id="participation-form">
+        <input type="hidden" name="participant_id" id="participant_id">
+        <div class="form-group">
+            <label for="name">Your Name</label>
+            <input type="text" id="name" name="name" required placeholder="e.g. John Doe">
+        </div>
+
+        <div class="availability-table-wrapper"
+            style="margin-bottom: 1.5rem; border: 1px solid var(--border-color); border-radius: var(--radius); padding: 1rem;">
+            <table class="availability-table" style="min-width: auto;">
+                {% for date in event.candidate_dates %}
+                <tr>
+                    <td style="border: none; vertical-align: middle;">{{ date.date_text }}</td>
+                    <td style="border: none;">
+                        <div class="status-selector">
+                            <div class="radio-group">
+                                <input type="radio" id="status_{{ date.id }}_2" name="status_{{ date.id }}" value="2"
+                                    checked>
+                                <label for="status_{{ date.id }}_2" title="Available">◎</label>
+                            </div>
+                            <div class="radio-group">
+                                <input type="radio" id="status_{{ date.id }}_1" name="status_{{ date.id }}" value="1">
+                                <label for="status_{{ date.id }}_1" title="Maybe">△</label>
+                            </div>
+                            <div class="radio-group">
+                                <input type="radio" id="status_{{ date.id }}_0" name="status_{{ date.id }}" value="0">
+                                <label for="status_{{ date.id }}_0" title="Not Available">✕</label>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+
+        <div class="form-group">
+            <label for="comment">Comment (Optional)</label>
+            <input type="text" id="comment" name="comment" placeholder="Any dietary restrictions?">
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block" id="submit-btn">Submit Availability</button>
+        <button type="button" class="btn btn-block" id="cancel-edit-btn"
+            style="margin-top: 0.5rem; display: none; background: #f1f5f9; color: var(--text-primary);"
+            onclick="resetForm()">Cancel Edit</button>
+    </form>
+</div>
+
+<script>
+    // ... previous clipboard scripts ...
+
+    function editParticipant(btn) {
+        const id = btn.getAttribute('data-id');
+        const name = btn.getAttribute('data-name');
+        const comment = btn.getAttribute('data-comment');
+        const availability = JSON.parse(btn.getAttribute('data-availability'));
+
+        document.getElementById('participant_id').value = id;
+        document.getElementById('name').value = name;
+        document.getElementById('comment').value = comment;
+
+        // Set availability radios
+        for (const [dateId, status] of Object.entries(availability)) {
+            const radio = document.querySelector(`input[name="status_${dateId}"][value="${status}"]`);
+            if (radio) radio.checked = true;
+        }
+
+        // UI updates
+        document.getElementById('form-title').innerText = 'Edit Availability';
+        document.getElementById('submit-btn').innerText = 'Update Availability';
+        document.getElementById('cancel-edit-btn').style.display = 'inline-flex';
+
+        // Scroll to form
+        document.getElementById('participation-form').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function resetForm() {
+        document.getElementById('participation-form').reset();
+        document.getElementById('participant_id').value = '';
+
+        // Reset UI
+        document.getElementById('form-title').innerText = 'Register Your Availability';
+        document.getElementById('submit-btn').innerText = 'Submit Availability';
+        document.getElementById('cancel-edit-btn').style.display = 'none';
+    }
+</script>
+{% endblock %}
