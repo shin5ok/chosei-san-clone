@@ -123,6 +123,9 @@ async def add_participant(
     data['id'] = doc.id
     event = Event(**data)
     
+    if event.is_closed:
+        raise HTTPException(status_code=400, detail="Event is closed for registration")
+    
     for date in event.candidate_dates:
         field_name = f"status_{date.id}"
         if field_name in form_data:
