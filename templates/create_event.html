@@ -20,7 +20,7 @@
 
         <div class="form-group"
             style="background: #f8fafc; padding: 1rem; border-radius: 0.5rem; border: 1px solid var(--border-color); margin-bottom: 1.5rem;">
-            <label style="margin-bottom: 0.5rem; display: block;">Generate Candidate Dates (Optional)</label>
+            <label style="margin-bottom: 0.5rem; display: block;">Generate Candidate Dates</label>
             <div style="display: flex; gap: 1rem; align-items: flex-end; flex-wrap: wrap;">
                 <div style="flex: 1; min-width: 150px;">
                     <label for="start_date" style="font-size: 0.875rem;">Start Date</label>
@@ -59,7 +59,7 @@
         </div>
 
         <div class="form-group">
-            <label for="candidate_dates_text">Candidate Dates</label>
+            <label for="candidate_dates_text">Candidate Dates <span style="color: #ef4444;">*</span></label>
             <textarea id="candidate_dates_text" name="candidate_dates_text" rows="8" required
                 placeholder="12/24 (Tue) 19:00~&#10;12/25 (Wed) 19:00~"></textarea>
             <p class="helper-text">You can edit the generated dates or enter manually.</p>
@@ -109,11 +109,7 @@
         // Retrieve existing content
         const existing = textArea.value.trim();
         if (existing) {
-            if (confirm('Overwrite existing candidate dates?')) {
-                textArea.value = output;
-            } else {
-                textArea.value = existing + "\n" + output;
-            }
+            textArea.value = existing + "\n" + output;
         } else {
             textArea.value = output;
         }
