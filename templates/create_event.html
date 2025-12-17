@@ -51,6 +51,14 @@
         </div>
 
         <div class="form-group">
+            <label for="secret">Admin Secret (Optional)</label>
+            <input type="password" id="secret" name="secret" class="form-control"
+                style="width: 100%; padding: 0.5rem; border: 1px solid var(--border-color); border-radius: 0.5rem;"
+                placeholder="Password to protect closing the event">
+            <p class="helper-text">If set, you will need this password to close the event.</p>
+        </div>
+
+        <div class="form-group">
             <label for="candidate_dates_text">Candidate Dates</label>
             <textarea id="candidate_dates_text" name="candidate_dates_text" rows="8" required
                 placeholder="12/24 (Tue) 19:00~&#10;12/25 (Wed) 19:00~"></textarea>

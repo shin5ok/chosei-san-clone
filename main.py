@@ -32,7 +32,8 @@ async def create_event(
     request: Request,
     title: str = Form(...),
     description: str = Form(None),
-    candidate_dates_text: str = Form(...)
+    candidate_dates_text: str = Form(...),
+    secret: str = Form(None)
 ):
     # Parse candidate dates
     raw_dates = [d.strip() for d in candidate_dates_text.split('\n') if d.strip()]
@@ -44,7 +45,8 @@ async def create_event(
         title=title,
         description=description,
         candidate_dates=event_dates,
-        participants=[]
+        participants=[],
+        secret=secret if secret and secret.strip() else None
     )
     
     # Convert to dict, excluding None ID
@@ -98,7 +100,8 @@ async def view_event(request: Request, event_id: str):
     return templates.TemplateResponse("view_event.html", {
         "request": request,
         "event": event,
-        "best_date_ids": best_date_ids
+        "best_date_ids": best_date_ids,
+        "has_secret": bool(event.secret)
     })
 
 @app.post("/events/{event_id}/participate")
@@ -211,13 +214,23 @@ async def delete_participant(
 async def close_event(
     request: Request,
     event_id: str,
-    decided_date_id: str = Form(...)
+    decided_date_id: str = Form(...),
+    secret: str = Form(None)
 ):
     doc_ref = db.collection(COLLECTION_NAME).document(event_id)
     doc = doc_ref.get()
     
     if not doc.exists:
         raise HTTPException(status_code=404, detail="Event not found")
+        
+    data = doc.to_dict()
+    data['id'] = doc.id
+    event = Event(**data)
+    
+    if event.secret:
+        if not secret or secret != event.secret:
+             # Basic 401 response/page for now, ideally show error in UI
+             raise HTTPException(status_code=401, detail="Incorrect secret password")
         
     doc_ref.update({
         "is_closed": True,
