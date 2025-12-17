@@ -27,6 +27,8 @@ class Event(BaseModel):
     candidate_dates: List[EventDate] = []
     participants: List[Participant] = []
     created_at: datetime = Field(default_factory=datetime.now)
+    is_closed: bool = False
+    decided_date_id: Optional[str] = None
 
 class EventCreate(BaseModel):
     title: str

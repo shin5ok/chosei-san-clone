@@ -196,9 +196,29 @@ async def delete_participant(
     original_count = len(event.participants)
     updated_participants = [p for p in event.participants if p.id != participant_id]
     
+    
     if len(updated_participants) < original_count:
         # We need to dump the list of models to dicts for Firestore
         participants_data = [p.model_dump() for p in updated_participants]
         doc_ref.update({"participants": participants_data})
         
+    return RedirectResponse(url=f"/events/{event_id}", status_code=303)
+
+@app.post("/events/{event_id}/close")
+async def close_event(
+    request: Request,
+    event_id: str,
+    decided_date_id: str = Form(...)
+):
+    doc_ref = db.collection(COLLECTION_NAME).document(event_id)
+    doc = doc_ref.get()
+    
+    if not doc.exists:
+        raise HTTPException(status_code=404, detail="Event not found")
+        
+    doc_ref.update({
+        "is_closed": True,
+        "decided_date_id": decided_date_id
+    })
+    
     return RedirectResponse(url=f"/events/{event_id}", status_code=303)

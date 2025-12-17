@@ -65,13 +65,49 @@
 <div class="card">
     <h3>Availability Schedule</h3>
 
-    <div class="availability-table-wrapper">
+    {% if event.is_closed %}
+    <div
+        style="background-color: var(--surface-color); border: 1px solid var(--primary-color); border-radius: 0.5rem; padding: 1.5rem; text-align: center; margin-bottom: 2rem;">
+        <h3 style="color: var(--primary-color); margin-bottom: 0.5rem;">Event Closed</h3>
+        <p style="font-size: 1.1rem;">
+            Decided Date:
+            <strong>
+                {% for date in event.candidate_dates %}
+                {% if date.id == event.decided_date_id %}
+                {{ date.date_text }}
+                {% endif %}
+                {% endfor %}
+            </strong>
+        </p>
+    </div>
+    {% else %}
+    <div style="margin-bottom: 2rem; text-align: right;">
+        <form action="/events/{{ event.id }}/close" method="POST"
+            style="display: inline-flex; align-items: center; gap: 0.5rem;"
+            onsubmit="return confirm('Are you sure you want to close this event? No further registrations will be accepted.');">
+            <select name="decided_date_id" required
+                style="padding: 0.4rem; border-radius: 4px; border: 1px solid var(--border-color);">
+                <option value="" disabled selected>Select Decided Date</option>
+                {% for date in event.candidate_dates %}
+                <option value="{{ date.id }}">{{ date.date_text }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn"
+                style="background-color: var(--text-primary); color: white; padding: 0.4rem 1rem; border-radius: 4px; border: none; cursor: pointer;">Close
+                & Decide</button>
+        </form>
+    </div>
+    {% endif %}
+
+    <div class="table-container">
         <table class="availability-table">
             <thead>
                 <tr>
                     <th style="min-width: 150px;">Participant</th>
                     {% for date in event.candidate_dates %}
-                    <th class="{{ 'best-date-header' if date.id in best_date_ids else '' }}">{{ date.date_text }}</th>
+                    <th
+                        class="{{ 'best-date-header' if date.id in best_date_ids and not event.is_closed else '' }} {{ 'best-date-header' if event.is_closed and date.id == event.decided_date_id else '' }}">
+                        {{ date.date_text }}</th>
                     {% endfor %}
                     <th>Comment</th>
                 </tr>
@@ -81,6 +117,7 @@
                 <tr>
                     <td>
                         <div style="font-weight: 500; margin-bottom: 0.25rem;">{{ participant.name }}</div>
+                        {% if not event.is_closed %}
                         <div style="display: flex; gap: 0.25rem;">
                             <button type="button" class="btn-xs" data-id="{{ participant.id }}"
                                 data-name="{{ participant.name }}" data-comment="{{ participant.comment or '' }}"
@@ -95,9 +132,11 @@
                                 <button type="submit" class="btn-xs btn-danger">Del</button>
                             </form>
                         </div>
+                        {% endif %}
                     </td>
                     {% for date in event.candidate_dates %}
-                    <td class="{{ 'best-date-cell' if date.id in best_date_ids else '' }}">
+                    <td
+                        class="{{ 'best-date-cell' if (not event.is_closed and date.id in best_date_ids) or (event.is_closed and date.id == event.decided_date_id) else '' }}">
                         {% set status = participant.availability.get(date.id, 0) %}
                         {% if status == 2 %}
                         <span class="status-symbol status-o">◎</span>
@@ -125,6 +164,7 @@
     </div>
 </div>
 
+{% if not event.is_closed %}
 <div class="card">
     <h3 style="margin-bottom: 1.5rem;" id="form-title">Register Your Availability</h3>
 
@@ -174,6 +214,7 @@
             onclick="resetForm()">Cancel Edit</button>
     </form>
 </div>
+{% endif %}
 
 <script>
     // ... previous clipboard scripts ...
