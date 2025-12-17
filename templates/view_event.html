@@ -80,14 +80,21 @@
                 {% for participant in event.participants %}
                 <tr>
                     <td>
-                        {{ participant.name }}
-                        <button type="button" class="btn-xs"
-                            style="margin-left: 0.5rem; font-size: 0.75rem; padding: 0.2rem 0.5rem; background: transparent; border: 1px solid var(--border-color); cursor: pointer; border-radius: 4px;"
-                            data-id="{{ participant.id }}" data-name="{{ participant.name }}"
-                            data-comment="{{ participant.comment or '' }}"
-                            data-availability='{{ participant.availability | tojson }}' onclick="editParticipant(this)">
-                            Edit
-                        </button>
+                        <div style="font-weight: 500; margin-bottom: 0.25rem;">{{ participant.name }}</div>
+                        <div style="display: flex; gap: 0.25rem;">
+                            <button type="button" class="btn-xs" data-id="{{ participant.id }}"
+                                data-name="{{ participant.name }}" data-comment="{{ participant.comment or '' }}"
+                                data-availability='{{ participant.availability | tojson }}'
+                                onclick="editParticipant(this)">
+                                Edit
+                            </button>
+                            <form action="/events/{{ event.id }}/participants/delete" method="POST"
+                                style="display: inline-block;"
+                                onsubmit="return confirm('Are you sure you want to delete this participant?');">
+                                <input type="hidden" name="participant_id" value="{{ participant.id }}">
+                                <button type="submit" class="btn-xs btn-danger">Del</button>
+                            </form>
+                        </div>
                     </td>
                     {% for date in event.candidate_dates %}
                     <td class="{{ 'best-date-cell' if date.id in best_date_ids else '' }}">

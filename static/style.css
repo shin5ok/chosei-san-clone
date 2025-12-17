@@ -105,7 +105,36 @@ textarea:focus {
 }
 
 .btn-block {
+    display: block;
     width: 100%;
+}
+
+.btn-xs {
+    font-size: 0.7rem;
+    /* Smaller font as requested */
+    padding: 0.15rem 0.4rem;
+    border-radius: 4px;
+    background: transparent;
+    border: 1px solid var(--border-color);
+    cursor: pointer;
+    margin-left: 0.25rem;
+    color: var(--text-secondary);
+}
+
+.btn-xs:hover {
+    background-color: #f1f5f9;
+    color: var(--text-primary);
+}
+
+.btn-danger {
+    border-color: #ef4444;
+    color: #ef4444;
+}
+
+.btn-danger:hover {
+    background-color: #fef2f2;
+    color: #dc2626;
+    border-color: #dc2626;
 }
 
 .helper-text {
