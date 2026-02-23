@@ -4,3 +4,5 @@ jinja2
 google-cloud-firestore
 python-multipart
 pydantic
+pytest
+httpx

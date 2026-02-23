@@ -25,7 +25,7 @@ COLLECTION_NAME = "events"
 
 @app.get("/", response_class=HTMLResponse)
 async def home(request: Request):
-    return templates.TemplateResponse("create_event.html", {"request": request})
+    return templates.TemplateResponse(request, "create_event.html")
 
 @app.post("/events", response_class=HTMLResponse)
 async def create_event(
@@ -97,8 +97,7 @@ async def view_event(request: Request, event_id: str):
             if max_score > 0:
                 best_date_ids = [did for did, s in scores.items() if s == max_score]
     
-    return templates.TemplateResponse("view_event.html", {
-        "request": request,
+    return templates.TemplateResponse(request, "view_event.html", {
         "event": event,
         "best_date_ids": best_date_ids,
         "has_secret": bool(event.secret)
